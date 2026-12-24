@@ -15,7 +15,7 @@
 
 ## 换电脑后使用
 
-在新电脑上克隆私有仓库，在仓库根目录用 PowerShell 执行以下命令。目标已存在时先比较差异，避免覆盖本机修改。
+在新电脑上克隆本公开仓库，在仓库根目录用 PowerShell 执行以下命令。目标已存在时先比较差异，避免覆盖本机修改。
 
 ```powershell
 $target = Join-Path $HOME '.codex/skills/zhuzhukun-e10'
