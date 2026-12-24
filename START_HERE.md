@@ -11,7 +11,13 @@
 
 ## E10 操作前检查
 
-只读知识库、分析方案时无需安装软件。需要在 Windows 上操作 E10 时，先从仓库根目录运行 `.\scripts\setup-e10.cmd Check`，检查 PowerShell 版本及执行策略、Node.js、npm、CLI、泛微主技能、动作流技能和个人技能。检查未通过时，按 [环境指南](docs/e10-setup.md) 区分缺失、版本冲突和路径问题。遇到 `[BLOCKED]` 时停止，勿绕过安全策略。仅在用户授权范围内运行 `.\scripts\setup-e10.cmd Install` 或升级，确认复查出现 `[READY]`。实际访问前单独核对 E10 环境和登录状态。不要索取登录凭据。
+只读知识库、分析方案时无需安装软件。操作 E10 前先确认本机操作系统，按 [环境指南](docs/e10-setup.md) 从仓库根目录执行相应的本地检查。
+
+- Windows 用 `.\scripts\setup-e10.cmd Check` 检查 PowerShell 和执行策略。首次安装用 `.\scripts\setup-e10.cmd Install`。
+- macOS 用 `sh scripts/setup-e10.sh Check` 识别 Apple Silicon、Intel 和 Rosetta。首次安装用 `sh scripts/setup-e10.sh Install`。命令行使用 `e10-cli`，去掉 Windows 的 .cmd 后缀。
+- 其他平台尚未验证，不直接套用上述安装命令。
+
+检查涵盖 Node.js、npm、CLI、泛微主技能、动作流技能和个人技能。仅在用户授权范围内安装或升级。遇到 `[BLOCKED]` 时停止并说明原因，勿绕过安全策略。安装后重开会话，确认复查出现 `[READY]`。实际访问前单独核对 E10 环境和登录状态。不要索取登录凭据。
 
 ## 根据任务选资料
 

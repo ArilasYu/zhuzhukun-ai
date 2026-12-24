@@ -21,3 +21,6 @@
 !/docs/e10-setup.md
 !/scripts/setup-e10.ps1
 !/scripts/setup-e10.cmd
+!/scripts/setup-e10.sh
+!/tests/setup-macos.sh
+!/.github/workflows/macos-e10.yml

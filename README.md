@@ -15,13 +15,14 @@
 
 ## 换电脑后使用
 
-Windows 用户下载并解压或克隆仓库，在根目录打开 PowerShell。审阅 [检查入口](scripts/setup-e10.cmd) 和 [初始化脚本](scripts/setup-e10.ps1) 后，先运行本地检查。
+下载或克隆仓库，在仓库根目录打开终端。只读知识库无需安装。需要操作 E10 时，先审阅脚本，按操作系统检查环境。
 
-```powershell
-.\scripts\setup-e10.cmd Check
-```
+| 系统 | 本地检查 | 首次安装 |
+|---|---|---|
+| Windows PowerShell | `.\scripts\setup-e10.cmd Check` | `.\scripts\setup-e10.cmd Install` |
+| macOS 终端（Apple Silicon 和 Intel） | `sh scripts/setup-e10.sh Check` | `sh scripts/setup-e10.sh Install` |
 
-看到 `[READY]` 就可以跳过安装。若缺少 Node.js 或 npm，按提示安装后重新打开终端。新电脑缺少 E10 工具时运行 `.\scripts\setup-e10.cmd Install`，这会安装 E10 CLI、搭建技能、动作流技能和个人增强技能。重新打开 Codex 会话后再使用。企业账号需要本人单独登录。具体步骤、版本检查、升级和故障处理见 [新电脑安装与登录指南](docs/e10-setup.md)。
+出现 `[READY]` 可跳过安装。缺少 Node.js 或 npm 时按提示安装后重开终端。脚本安装 E10 CLI、搭建技能、动作流技能和个人增强技能。重开 Codex 会话后再使用。企业账号需本人单独登录。详见 [新电脑安装与登录指南](docs/e10-setup.md)。
 
 ## 持续维护
 
