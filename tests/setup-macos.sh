@@ -8,7 +8,7 @@ export npm_config_prefix="$HOME/npm"
 export npm_config_userconfig="$HOME/.npmrc"
 export npm_config_cache="$base/cache"
 mkdir -p "$npm_config_prefix/bin"
-export PATH="$npm_config_prefix/bin:$PATH"
+export PATH="$npm_config_prefix//bin:$PATH"
 setup() { sh scripts/setup-e10.sh "$@"; }
 expect() {
   want=$1; pattern=$2; shift 2

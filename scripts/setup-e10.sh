@@ -66,7 +66,7 @@ if [ -f "$manifest" ]; then
   echo "$current" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || stop "Unexpected CLI version"
 fi
 active=$(command -v e10-cli || true)
-if [ -n "$active" ] && [ "$active" != "$cli" ]; then
+if [ -n "$active" ] && [ "$active" != "$cli" ] && ! [ "$active" -ef "$cli" ]; then
   stop "Another e10-cli is first on PATH. Compare command -v e10-cli and npm prefix -g."
 fi
 runtime_ok() { [ -n "$1" ] && [ -x "$cli" ] && [ "$("$cli" --version)" = "$1" ]; }
@@ -86,7 +86,16 @@ if [ "$mode" = Check ]; then
   echo "[READY] Local tools passed. Login is separate."
   exit 0
 fi
-case ":$PATH:" in *":$prefix/bin:"*) ;; *) need 'Add $(npm prefix -g)/bin to PATH first. See docs/e10-setup.md.' ;; esac
+# npm may normalize doubled slashes or resolve an alias in the prefix.
+bin_on_path() (
+  IFS=:
+  set -f
+  for dir in $PATH; do
+    if [ "$dir" = "$prefix/bin" ] || [ "$dir" -ef "$prefix/bin" ]; then exit 0; fi
+  done
+  exit 1
+)
+bin_on_path || need 'Add $(npm prefix -g)/bin to PATH first. See docs/e10-setup.md.'
 target=${current:-1.8.27}
 if [ "$mode" = Upgrade ]; then
   target=$(npm view "$pkg@latest" version --registry="$registry" --fetch-retries=1) || stop "Cannot query npm"
