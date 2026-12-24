@@ -14,12 +14,10 @@
   ],
   "whenMissingFromSubmission": "保留原分类，不写明细",
   "events": [
-    "新增",
-    "调整"
+    "新增"
   ],
   "detailFields": [
     "path",
-    "before",
     "after",
     "event"
   ],

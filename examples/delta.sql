@@ -1,11 +1,7 @@
--- SQLite 本地只读示例。上下文由调用者传入，先验证重复项和合并后的主要分类数量。
--- 输入约定为有效原分类与本次提交行，各自按供应商和分类唯一。
-SELECT s.category, o.attribute AS previous_attribute,
-       s.attribute AS next_attribute,
-       CASE WHEN o.category IS NULL THEN '新增' ELSE '调整' END AS event
+-- SQLite 只读示例。提交前另行拦截重复并校验主分类。历史集合含已解除分类。
+SELECT s.category, s.attribute AS next_attribute, '新增' AS event
 FROM submitted AS s
-LEFT JOIN original AS o
-  ON o.supplier = s.supplier AND o.category = s.category
 WHERE s.supplier = :supplier AND s.request = :request
-  AND (o.category IS NULL OR o.attribute <> s.attribute)
+  AND NOT EXISTS (SELECT 1 FROM original AS o
+                  WHERE o.supplier = s.supplier AND o.category = s.category)
 ORDER BY s.category;
