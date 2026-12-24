@@ -15,15 +15,13 @@
 
 ## 换电脑后使用
 
-在新电脑上克隆本公开仓库，在仓库根目录用 PowerShell 执行以下命令。目标已存在时先比较差异，避免覆盖本机修改。
+Windows 用户先安装 Node.js LTS，下载并解压或克隆仓库。在仓库根目录打开 PowerShell，审阅 [初始化脚本](scripts/setup-e10.ps1) 后执行以下命令。
 
 ```powershell
-$target = Join-Path $HOME '.codex/skills/zhuzhukun-e10'
-if (Test-Path -LiteralPath $target) { throw '目录已存在，请先核对差异' }
-Copy-Item -LiteralPath './skills/zhuzhukun-e10' -Destination $target -Recurse
+.\scripts\setup-e10.ps1 -Mode Install
 ```
 
-重新打开 Codex 会话，使用示例「$zhuzhukun-e10 检查供应商变更删行对评分档案的影响」。原有搭建技能和企业登录需在当地环境单独配置。GitHub 仅保存文件和版本，不会自动读取新对话，也不会自动同步本机技能副本。
+这会安装 E10 CLI、搭建技能、动作流技能和个人增强技能。重新打开 Codex 会话后再使用。企业账号需要本人单独登录。具体步骤、版本检查、升级和故障处理见 [新电脑安装与登录指南](docs/e10-setup.md)。
 
 ## 持续维护
 

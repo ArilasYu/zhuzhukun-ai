@@ -18,3 +18,5 @@
 !/examples/delta.sql
 !/tests/cases.md
 !/tests/run.mjs
+!/docs/e10-setup.md
+!/scripts/setup-e10.ps1
