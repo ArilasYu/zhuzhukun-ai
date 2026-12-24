@@ -28,3 +28,15 @@ Copy-Item -LiteralPath './skills/zhuzhukun-e10' -Destination $target -Recurse
 ## 持续维护
 
 每次只记录用户确认的规则、可复现的原因和验证结果。变更规则时更新对应参考页和决策记录。发布前检查 git diff --cached，按文件选择提交，排除账户凭据、业务数据、日志、真实姓名、组织标识和内部网址。
+
+## 工作资料与示例
+
+| 要做什么 | 资料 |
+|---|---|
+| 熟悉协作方式 | [工作画像](memory/working-style.md) · [开发禁忌](DO_NOT.md) |
+| 查表单关系与流程 | [业务数据字典](memory/data-dictionary.md) · [四张流程图](memory/flows.md) |
+| 调整表单和看板 | [双列布局规范](templates/layout.md) · [明细布局样例](examples/layout.json) · [采购看板规范](templates/dashboard.md) |
+| 设计归档与校验 | [动作流案例库](templates/actionflows.md) · [配置样例](examples/actionflow.json) |
+| 复用逻辑与测试 | [JS 规则](examples/rules.mjs) · [SQL 差异查询](examples/delta.sql) · [验收用例](tests/cases.md) · [本地测试](tests/run.mjs) |
+
+示例只用虚构数据。JSON 说明配置意图，不是平台导入文件。在仓库根目录使用 Node.js 24 执行 `node tests/run.mjs`，仅使用本地内存数据库。

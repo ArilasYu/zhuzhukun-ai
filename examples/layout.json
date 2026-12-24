@@ -1,0 +1,52 @@
+{
+  "purpose": "供货分类变更记录的只读明细样例",
+  "format": "本地参考，非 E10 导入文件",
+  "preserveMainLayout": true,
+  "editable": false,
+  "defaultRows": 0,
+  "rowSizes": [
+    30,
+    42,
+    30,
+    40,
+    30
+  ],
+  "columns": [
+    [
+      "选择",
+      45
+    ],
+    [
+      "序号",
+      45
+    ],
+    [
+      "二级分类完整路径",
+      390
+    ],
+    [
+      "变更前供货属性",
+      190
+    ],
+    [
+      "变更后供货属性",
+      190
+    ],
+    [
+      "变更类型",
+      150
+    ]
+  ],
+  "style": {
+    "border": "#4472c4",
+    "header": {
+      "background": "#f5f9ff",
+      "text": "#27518c",
+      "font": "700 14px 仿宋_GB2312"
+    },
+    "body": {
+      "text": "#666666",
+      "font": "14px Arial"
+    }
+  }
+}

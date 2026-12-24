@@ -1,0 +1,28 @@
+{
+  "purpose": "供货分类归档差异写入",
+  "format": "本地参考，非 E10 导入文件",
+  "trigger": "信息变更主记录生成后",
+  "parentKey": [
+    "request",
+    "supplier"
+  ],
+  "parentCount": 1,
+  "source": "本次已提交且仍存在的有效明细",
+  "matchBy": [
+    "supplier",
+    "category"
+  ],
+  "whenMissingFromSubmission": "保留原分类，不写明细",
+  "events": [
+    "新增",
+    "调整"
+  ],
+  "detailFields": [
+    "path",
+    "before",
+    "after",
+    "event"
+  ],
+  "ifAlreadyWritten": "停止重复写入并核对已有记录",
+  "ifParentAmbiguous": "不写入，报告关联异常"
+}

@@ -10,3 +10,11 @@
 !skills/zhuzhukun-e10/SKILL.md
 !skills/zhuzhukun-e10/agents/openai.yaml
 !skills/zhuzhukun-e10/references/*.md
+
+!/DO_NOT.md
+!/examples/layout.json
+!/examples/actionflow.json
+!/examples/rules.mjs
+!/examples/delta.sql
+!/tests/cases.md
+!/tests/run.mjs

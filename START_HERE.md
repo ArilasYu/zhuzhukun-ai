@@ -18,6 +18,18 @@
 | 布局保存失败、明细丢失、动作显示成功但数据没变 | [排查手册](troubleshooting/e10.md) | 先保存现场，找出数据在哪一步发生变化 |
 | 配置上线、回归或交接 | [验收模板](templates/acceptance.md) | 分开记录回读、本地模拟、真实提交，以及回退依赖 |
 
+## 工作资料与示例
+
+| 要做什么 | 资料 |
+|---|---|
+| 熟悉协作方式 | [工作画像](memory/working-style.md) · [开发禁忌](DO_NOT.md) |
+| 查表单关系与流程 | [业务数据字典](memory/data-dictionary.md) · [四张流程图](memory/flows.md) |
+| 调整表单和看板 | [双列布局规范](templates/layout.md) · [明细布局样例](examples/layout.json) · [采购看板规范](templates/dashboard.md) |
+| 设计归档与校验 | [动作流案例库](templates/actionflows.md) · [配置样例](examples/actionflow.json) |
+| 复用逻辑与测试 | [JS 规则](examples/rules.mjs) · [SQL 差异查询](examples/delta.sql) · [验收用例](tests/cases.md) · [本地测试](tests/run.mjs) |
+
+示例只用虚构数据。JSON 说明配置意图，不是平台导入文件。在仓库根目录使用 Node.js 24 执行 `node tests/run.mjs`，仅使用本地内存数据库。
+
 ## 用这个例子检查理解
 
 用户问「把供应商变更明细里的辅料删了，原来的评分会不会消失？」
