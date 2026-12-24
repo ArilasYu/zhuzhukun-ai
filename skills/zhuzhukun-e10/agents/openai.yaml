@@ -1,0 +1,4 @@
+interface:
+  display_name: "猪猪坤 E10 搭建规范"
+  short_description: "复用供应商、资产与采购项目的表单布局、流程配置和验收经验"
+  default_prompt: "使用 $zhuzhukun-e10 核对本次 E10 需求，按已确认的项目规范实施并说明验证结果。"

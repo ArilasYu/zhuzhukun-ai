@@ -1,0 +1,11 @@
+*
+!*/
+!.gitignore
+!README.md
+!AGENTS.md
+!memory/*.md
+!templates/*.md
+!troubleshooting/*.md
+!skills/zhuzhukun-e10/SKILL.md
+!skills/zhuzhukun-e10/agents/openai.yaml
+!skills/zhuzhukun-e10/references/*.md

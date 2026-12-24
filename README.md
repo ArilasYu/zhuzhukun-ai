@@ -1,0 +1,28 @@
+# 猪猪坤的 E10 工作知识库
+
+这里保存从项目对话中提炼的业务决策和可复用操作。没有收录聊天原文、业务导出或登录信息。本文档记录当时的约定，线上状态以操作前的查询为准。
+
+## 从哪里开始
+
+- [项目规范](AGENTS.md) 用于在本仓库内协作，也可按需合并进其他项目已有规范。
+- [个人增强技能](skills/zhuzhukun-e10/SKILL.md) 与原有 E10 搭建技能配合使用。
+- [供应商管理](skills/zhuzhukun-e10/references/supplier.md) 涵盖准入、分类变更、评分、暂停和清退。
+- [资产与采购](skills/zhuzhukun-e10/references/assets-procurement.md) 涵盖摄影棚固资、采购看板和返修。
+- [决策记录](memory/decisions.md) 解释哪些旧方案已废弃。
+- [排查手册](troubleshooting/e10.md) 和 [验收模板](templates/acceptance.md) 用于复核上线结果。
+
+## 换电脑后使用
+
+在新电脑上克隆私有仓库，在仓库根目录用 PowerShell 执行以下命令。目标已存在时先比较差异，避免覆盖本机修改。
+
+```powershell
+$target = Join-Path $HOME '.codex/skills/zhuzhukun-e10'
+if (Test-Path -LiteralPath $target) { throw '目录已存在，请先核对差异' }
+Copy-Item -LiteralPath './skills/zhuzhukun-e10' -Destination $target -Recurse
+```
+
+重新打开 Codex 会话，使用示例「$zhuzhukun-e10 检查供应商变更删行对评分档案的影响」。原有搭建技能和企业登录需在当地环境单独配置。GitHub 仅保存文件和版本，不会自动读取新对话，也不会自动同步本机技能副本。
+
+## 持续维护
+
+每次只记录用户确认的规则、可复现的原因和验证结果。变更规则时更新对应参考页和决策记录。发布前检查 git diff --cached，按文件选择提交，排除账户凭据、业务数据、日志、真实姓名、组织标识和内部网址。
