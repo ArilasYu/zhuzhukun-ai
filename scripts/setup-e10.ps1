@@ -46,34 +46,91 @@ function Copy-SkillTree([string]$source, [string]$target) {
     Copy-Item -LiteralPath $item.FullName -Destination $dest
   }
 }
-if (!(Get-Command node.exe -ErrorAction SilentlyContinue) -or !(Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
-  throw 'Install Node.js LTS with npm from https://nodejs.org/ and reopen PowerShell.'
+function Show-Check([string]$Name, [bool]$Ok, [string]$Info) {
+  $label = if ($Ok) { 'OK' } else { 'NEED' }
+  Write-Output "[$label] $Name - $Info"
 }
-$nodeVersion = & node.exe -p 'process.versions.node'
-if ($LASTEXITCODE -ne 0 -or [version]$nodeVersion -lt [version]'18.0.0') { throw 'Node.js 18+ required. Use a supported LTS release.' }
-$root = (Invoke-CheckedNpm root -g).Trim()
-$manifest = Join-Path $root "$package/package.json"
+function Test-SkillName([string]$Folder, [string]$Name) {
+  $file = Join-Path $Folder 'SKILL.md'
+  if (!(Test-Path -LiteralPath $file -PathType Leaf)) { return $false }
+  return [bool]((Get-Content -LiteralPath $file -Encoding UTF8 -Raw) -match ('(?m)^name:\s*' + [regex]::Escape($Name) + '\s*$'))
+}
+Write-Output '=== E10 local health report ==='
+$policy = Get-ExecutionPolicy
+$psOK = $PSVersionTable.PSVersion -ge [version]'5.1'
+Show-Check 'PowerShell' $psOK "$($PSVersionTable.PSVersion) / $policy"
+$nodeOK = $false
+$npmOK = $false
+$nodeVersion = 'not found'
+$npmVersion = 'not checked until Node.js is usable'
+if (Get-Command node.exe -ErrorAction SilentlyContinue) {
+  try {
+    $nodeVersion = & node.exe -p 'process.versions.node' 2>$null
+    $nodeOK = ($LASTEXITCODE -eq 0 -and [version]$nodeVersion -ge [version]'18.0.0')
+  } catch { $nodeVersion = 'unable to run' }
+}
+if ($nodeOK) { $npmVersion = 'not found' }
+if ($nodeOK -and (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
+  try {
+    $npmVersion = (Invoke-CheckedNpm --version).Trim()
+    $root = (Invoke-CheckedNpm root -g).Trim()
+    $npmOK = [IO.Path]::IsPathRooted($root)
+  } catch { $npmVersion = 'unable to run or locate global packages' }
+}
+Show-Check 'Node.js' $nodeOK "$nodeVersion (minimum 18)"
+Show-Check 'npm' $npmOK "$npmVersion"
+if (!$nodeOK -or !$npmOK) {
+  Write-Output 'Open https://nodejs.org/ and install a supported Node.js LTS with npm and PATH enabled.'
+  Write-Output 'Reopen the terminal, verify node -v and npm.cmd -v, then run scripts\setup-e10.cmd Check.'
+}
 $current = ''
-if (Test-Path -LiteralPath $manifest) {
-  $current = (Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json).version
+$active = Get-Command e10-cli.cmd -ErrorAction SilentlyContinue
+$pathOK = $false
+if ($npmOK) {
+  $manifest = Join-Path $root "$package/package.json"
+  if (Test-Path -LiteralPath $manifest) {
+    $current = (Get-Content -LiteralPath $manifest -Raw -Encoding UTF8 | ConvertFrom-Json).version
+  }
+  $cliPath = Join-Path (Split-Path $root -Parent) 'e10-cli.cmd'
+  $pathOK = $active -and [IO.Path]::GetFullPath($active.Source) -eq [IO.Path]::GetFullPath($cliPath)
 }
 $skillVersion = Read-SkillVersion $vendor
-$complete = Test-SkillBundle $vendor
-$localSkill = Test-Path -LiteralPath (Join-Path $personal 'SKILL.md')
-$cliPath = Join-Path (Split-Path $root -Parent) 'e10-cli.cmd'
-$active = Get-Command e10-cli.cmd -ErrorAction SilentlyContinue
-$pathOK = $active -and [IO.Path]::GetFullPath($active.Source) -eq [IO.Path]::GetFullPath($cliPath)
-Write-Output "Node $nodeVersion | npm global CLI: $current | official skill: $skillVersion | bundle complete: $complete | personal skill: $localSkill | CLI on PATH: $pathOK"
+$mainOK = (Test-SkillName $vendor $package) -and (Test-Path -LiteralPath (Join-Path $vendor 'references/common/guide-install.md'))
+$flowOK = (Test-SkillName (Join-Path $vendor 'actionflows') 'generating-actionflows') -and (Test-Path -LiteralPath (Join-Path $vendor 'actionflows/references/designer-operations.md'))
+$complete = $mainOK -and $flowOK -and (Test-SkillBundle $vendor)
+$localSkill = Test-SkillName $personal 'zhuzhukun-e10'
+foreach ($ref in @('references/supplier.md','references/assets-procurement.md','agents/openai.yaml')) {
+  if (!(Test-Path -LiteralPath (Join-Path $personal $ref) -PathType Leaf)) { $localSkill = $false }
+}
+$cliOK = $false
+if ($current -and $pathOK -and $nodeOK -and (Test-Path -LiteralPath (Join-Path $root "$package/dist/index.js"))) {
+  try {
+    $reported = & $cliPath --version 2>$null
+    $cliOK = $LASTEXITCODE -eq 0 -and "$reported".Trim() -eq $current
+  } catch { $cliOK = $false }
+}
+$match = $current -and $complete -and $current -eq $skillVersion -and (!$Version -or $Version -eq $current)
+Show-Check 'E10 CLI' $cliOK "package $current / runtime and PATH"
+Show-Check 'weaver-e10-builder' $mainOK "skill $skillVersion and guide"
+Show-Check 'generating-actionflows' $flowOK 'nested skill and reference'
+Show-Check 'zhuzhukun-e10' $localSkill 'personal skill and references'
+$target = if ($Version) { $Version } else { 'installed CLI' }
+Show-Check 'Version match' $match "skill must match $target"
+Write-Output '[MANUAL] E10 login not checked. Verify separately with e10-cli.cmd auth status.'
+if (!$psOK -or !$nodeOK -or !$npmOK) { Write-Output '[NOT READY] Prerequisites missing. See docs/e10-setup.md.'; exit 1 }
+if ($active -and !$pathOK) { Write-Output '[NEED] Compare Get-Command e10-cli.cmd -All with npm.cmd prefix -g.' }
+
 if ($CheckLatest -or ($Mode -eq 'Upgrade' -and !$Version)) {
   $latest = (Invoke-CheckedNpm view "$package@latest" version "--registry=$registry" --fetch-retries=1).Trim()
   if ($latest -notmatch '^\d+\.\d+\.\d+$') { throw 'Unexpected registry version.' }
   Write-Output "npm latest: $latest"
 }
 if ($Mode -eq 'Check') {
-  if (!$current -or !$complete -or !$localSkill -or !$pathOK -or $skillVersion -ne $current -or ($Version -and $Version -ne $current)) {
-    throw 'Setup incomplete or versions differ. See docs/e10-setup.md.'
+  if (!$cliOK -or !$match -or !$localSkill) {
+    Write-Output '[NOT READY] Review NEED rows. For a new setup run scripts\setup-e10.cmd Install. See docs/e10-setup.md.'
+    exit 1
   }
-  Write-Output 'Local checks passed. Login was not checked.'
+  Write-Output '[READY] Local tools passed. Login is separate.'
   return
 }
 if (!$Version) {

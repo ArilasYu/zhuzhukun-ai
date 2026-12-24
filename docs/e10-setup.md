@@ -1,11 +1,33 @@
 # Windows 新电脑配置泛微 E10 与 Codex
 
-仅查阅知识库无需安装。需要在 Windows 上搭建 E10 时，先从 [Node.js](https://nodejs.org/) 安装带 npm 的 LTS 版本，再下载并解压本仓库，或用 Git 克隆。请在含 START_HERE.md 的仓库根目录打开 PowerShell，审阅 [初始化脚本](../scripts/setup-e10.ps1) 后再执行。
+仅查阅知识库无需安装。下载并解压仓库或用 Git 克隆，在含 START_HERE.md 的目录打开 PowerShell。先审阅 [启动入口](../scripts/setup-e10.cmd) 和 [初始化脚本](../scripts/setup-e10.ps1)。
+
+## 先检查本机
+
+```powershell
+.\scripts\setup-e10.cmd Check
+```
+
+默认只检查本机。入口优先使用 PowerShell 7，也支持 Windows PowerShell 5.1。它在加载脚本前检查执行策略，不修改策略或自动安装依赖。
+
+| 报告 | 处理方式 |
+|---|---|
+| [BLOCKED] | 入口检查失败，退出码 2。检查 PowerShell 版本、策略或下载标记。 |
+| [NEED] | 检查未通过。按提示补齐依赖或修复路径、版本冲突，再复查。检查未就绪时退出码 1。 |
+| [OK] | 对应单项已通过。 |
+| [READY] | 本地检查通过，退出码 0。无需重复安装。 |
+| [MANUAL] | 登录与实际业务权限需单独验证。 |
+
+- **Node.js 或 npm 缺失**。从 [Node.js 官网](https://nodejs.org/) 安装受支持的 LTS，保留 npm 和 PATH 选项。脚本要求 Node.js 至少 18。重开终端，用 `node -v`、`npm.cmd -v` 确认，再执行检查。
+- **执行策略限制**。Restricted 禁止脚本，AllSigned 要求签名，RemoteSigned 可能拦截带互联网标记的下载文件。可用 `Get-ExecutionPolicy -List` 查看当前终端策略，以入口实际选用的版本和策略为准。请让管理员提供获准的运行环境或签名版本，不要绕过组织策略。
+- **保留报告**。在 PowerShell 中执行 `.\scripts\setup-e10.cmd Check *> "$env:TEMP\e10-health.txt"`。报告保存在本机，分享前检查其中的路径和错误信息。
 
 ## 第一次安装
 
+仅在基础环境就绪且缺少 E10 工具时运行。完成后脚本会自动复查。
+
 ```powershell
-.\scripts\setup-e10.ps1 -Mode Install
+.\scripts\setup-e10.cmd Install
 ```
 
 脚本通过 npm 全局安装 [weaver-e10-builder](https://www.npmjs.com/package/weaver-e10-builder)，自动部署随包提供的搭建技能及其动作流文档，再安装本仓库的个人技能。空环境默认使用已经测试的 1.8.27，有全局安装时优先沿用已装版本。不会自动登录、读取企业数据或提交业务表单。
@@ -17,13 +39,15 @@
 
 ## 检查与升级
 
+带参数的 .ps1 命令需在允许执行该脚本的 PowerShell 中使用。
+
 | 目的 | 在 PowerShell 运行 |
 |---|---|
-| 本地检查，不访问 E10 | `.\scripts\setup-e10.ps1` |
+| 本地检查，不访问 E10 | `.\scripts\setup-e10.cmd Check` |
 | 同时查询 npm 最新版本 | `.\scripts\setup-e10.ps1 -CheckLatest` |
 | 只校验是否为指定版本 | `.\scripts\setup-e10.ps1 -Mode Check -Version 1.8.27` |
 | 升至已确认的版本 | `.\scripts\setup-e10.ps1 -Mode Upgrade -Version 1.8.27` |
-| 升到执行时 npm 的 latest | `.\scripts\setup-e10.ps1 -Mode Upgrade` |
+| 升到执行时 npm 的 latest | `.\scripts\setup-e10.cmd Upgrade` |
 
 升级前记录原版本，检查软件来源、兼容性和个人改动。脚本通过 npm 的 --ignore-scripts 跳过安装钩子，从 skill-docs 复制技能，排除快捷方式。替换的原技能备份在 Codex 用户目录中的 e10-backups。此备份不包含原 CLI 或登录状态。升级中断时先核对 npm 全局版本与技能版本，不能仅恢复技能就认定回退完成。脚本不自动降级或强制卸载。
 

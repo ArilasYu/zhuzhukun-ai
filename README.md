@@ -15,13 +15,13 @@
 
 ## 换电脑后使用
 
-Windows 用户先安装 Node.js LTS，下载并解压或克隆仓库。在仓库根目录打开 PowerShell，审阅 [初始化脚本](scripts/setup-e10.ps1) 后执行以下命令。
+Windows 用户下载并解压或克隆仓库，在根目录打开 PowerShell。审阅 [检查入口](scripts/setup-e10.cmd) 和 [初始化脚本](scripts/setup-e10.ps1) 后，先运行本地检查。
 
 ```powershell
-.\scripts\setup-e10.ps1 -Mode Install
+.\scripts\setup-e10.cmd Check
 ```
 
-这会安装 E10 CLI、搭建技能、动作流技能和个人增强技能。重新打开 Codex 会话后再使用。企业账号需要本人单独登录。具体步骤、版本检查、升级和故障处理见 [新电脑安装与登录指南](docs/e10-setup.md)。
+看到 `[READY]` 就可以跳过安装。若缺少 Node.js 或 npm，按提示安装后重新打开终端。新电脑缺少 E10 工具时运行 `.\scripts\setup-e10.cmd Install`，这会安装 E10 CLI、搭建技能、动作流技能和个人增强技能。重新打开 Codex 会话后再使用。企业账号需要本人单独登录。具体步骤、版本检查、升级和故障处理见 [新电脑安装与登录指南](docs/e10-setup.md)。
 
 ## 持续维护
 
