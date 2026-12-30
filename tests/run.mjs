@@ -63,3 +63,29 @@ db.exec("DELETE FROM submitted WHERE supplier='X' AND request='R'")
 assert.deepEqual(run(), [])
 db.close()
 console.log('通过：布局、动作流字段、只追加分类、半年评分、无票归零、工艺去重、日期选择、释放条件、SQLite 差异与隔离')
+
+// 仅验证去重口径，页面筛选与穿透仍需在 E10 验收。
+{
+  const sample = new DatabaseSync(':memory:')
+  sample.exec(`
+    CREATE TABLE rating(category TEXT, vendor TEXT, grade TEXT, removed INTEGER);
+    INSERT INTO rating VALUES
+      ('X','A','C',0), ('X',' A ','C',0), ('Y','A','C',0),
+      ('Z','A','B',0), ('Z','B',NULL,0), ('Z','C','B',1), ('X',' ','C',0);
+  `)
+  const counts = sample.prepare(`
+    SELECT count(DISTINCT CASE WHEN grade='C' THEN trim(vendor) END),
+           count(DISTINCT CASE WHEN grade='B' THEN trim(vendor) END),
+           count(DISTINCT CASE WHEN grade IS NULL THEN trim(vendor) END),
+           count(DISTINCT trim(vendor))
+    FROM rating WHERE removed=0 AND trim(vendor)<>''
+      AND (? IS NULL OR category=?)
+  `)
+  const totals = category => Object.values(counts.get(category, category))
+  assert.deepEqual(totals(null), [1, 1, 1, 2])
+  assert.deepEqual(totals('X'), [1, 0, 0, 1])
+  assert.deepEqual(totals('Z'), [0, 1, 1, 2])
+  assert.deepEqual(totals('empty'), [0, 0, 0, 0])
+  sample.close()
+  console.log('通过：分级去重、跨等级总数、分类筛选、未定级、已解除和空分类')
+}
